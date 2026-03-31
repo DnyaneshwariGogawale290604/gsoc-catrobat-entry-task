@@ -1,0 +1,45 @@
+{
+  "time_window_seconds": 30,
+  "events": [
+    {
+      "timestamp": 1230.2,
+      "event_type": "population_decline",
+      "severity": "warning",
+      "species": "Clownfish",
+      "details": "Population dropped from 23 to 18 (-21.7%) due to increased predation and habitat stress",
+      "related_variables": ["water_temperature", "anemone_health"]
+    },
+    {
+      "timestamp": 1235.5,
+      "event_type": "environmental_threshold",
+      "severity": "critical",
+      "species": null,
+      "details": "Water temperature exceeded coral bleaching threshold (28°C). Current: 29.3°C",
+      "related_variables": ["water_temperature"]
+    },
+    {
+      "timestamp": 1238.1,
+      "event_type": "behavior_change",
+      "severity": "info",
+      "species": "Staghorn Coral",
+      "details": "Staghorn Coral dominant behavior changed from 'growing' to 'bleaching'",
+      "related_variables": ["water_temperature", "coral_health"]
+    },
+    {
+      "timestamp": 1240.0,
+      "event_type": "symbiosis_disrupted",
+      "severity": "warning",
+      "species": "Clownfish",
+      "details": "Clownfish-Anemone symbiotic relationship weakened. Anemone health below 50% threshold",
+      "related_variables": ["anemone_health", "clownfish_shelter"]
+    },
+    {
+      "timestamp": 1243.8,
+      "event_type": "predation_event",
+      "severity": "info",
+      "species": "Moray Eel",
+      "details": "Moray Eel successfully hunted 2 Clownfish — prey vulnerability increased due to shelter loss",
+      "related_variables": ["clownfish_population", "moray_energy"]
+    }
+  ]
+}

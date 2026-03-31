@@ -1,0 +1,108 @@
+{
+  "snapshot_id": "sim_20260331_001",
+  "timestamp": 1245.7,
+  "simulation_tick": 4152,
+  "environment": {
+    "water_temperature_celsius": 29.3,
+    "ph_level": 7.8,
+    "pollution_index": 0.15,
+    "biodiversity_index": 3.42,
+    "current_biome": "coral_reef",
+    "light_intensity": 0.82,
+    "current_speed_ms": 0.4,
+    "dissolved_oxygen_ppm": 6.2
+  },
+  "species": [
+    {
+      "species_name": "Clownfish",
+      "scientific_name": "Amphiprion ocellaris",
+      "population_count": 18,
+      "previous_population": 23,
+      "average_health": 0.62,
+      "trophic_level": 2,
+      "dominant_behavior": "fleeing",
+      "energy_balance": -0.12,
+      "habitat_zone": "reef_shallow",
+      "symbiotic_partner": "Sea Anemone"
+    },
+    {
+      "species_name": "Sea Anemone",
+      "scientific_name": "Heteractis magnifica",
+      "population_count": 12,
+      "previous_population": 15,
+      "average_health": 0.45,
+      "trophic_level": 1,
+      "dominant_behavior": "idle",
+      "energy_balance": -0.25,
+      "habitat_zone": "reef_shallow",
+      "symbiotic_partner": "Clownfish"
+    },
+    {
+      "species_name": "Parrotfish",
+      "scientific_name": "Scarus vetula",
+      "population_count": 31,
+      "previous_population": 30,
+      "average_health": 0.88,
+      "trophic_level": 2,
+      "dominant_behavior": "foraging",
+      "energy_balance": 0.15,
+      "habitat_zone": "reef_mid",
+      "symbiotic_partner": null
+    },
+    {
+      "species_name": "Moray Eel",
+      "scientific_name": "Gymnothorax javanicus",
+      "population_count": 4,
+      "previous_population": 4,
+      "average_health": 0.91,
+      "trophic_level": 3,
+      "dominant_behavior": "foraging",
+      "energy_balance": 0.08,
+      "habitat_zone": "reef_crevice",
+      "symbiotic_partner": null
+    },
+    {
+      "species_name": "Green Sea Turtle",
+      "scientific_name": "Chelonia mydas",
+      "population_count": 2,
+      "previous_population": 2,
+      "average_health": 0.75,
+      "trophic_level": 2,
+      "dominant_behavior": "foraging",
+      "energy_balance": 0.05,
+      "habitat_zone": "reef_surface",
+      "symbiotic_partner": null
+    },
+    {
+      "species_name": "Zooplankton",
+      "scientific_name": "Various",
+      "population_count": 5200,
+      "previous_population": 5500,
+      "average_health": 0.70,
+      "trophic_level": 1,
+      "dominant_behavior": "drifting",
+      "energy_balance": -0.05,
+      "habitat_zone": "water_column",
+      "symbiotic_partner": null
+    },
+    {
+      "species_name": "Staghorn Coral",
+      "scientific_name": "Acropora cervicornis",
+      "population_count": 45,
+      "previous_population": 52,
+      "average_health": 0.38,
+      "trophic_level": 1,
+      "dominant_behavior": "bleaching",
+      "energy_balance": -0.30,
+      "habitat_zone": "reef_structure",
+      "symbiotic_partner": "Zooxanthellae"
+    }
+  ],
+  "trophic_relationships": [
+    {"predator": "Moray Eel", "prey": "Clownfish", "interaction_rate": 0.08},
+    {"predator": "Moray Eel", "prey": "Parrotfish", "interaction_rate": 0.05},
+    {"predator": "Parrotfish", "prey": "Algae", "interaction_rate": 0.72},
+    {"predator": "Green Sea Turtle", "prey": "Seagrass", "interaction_rate": 0.60},
+    {"predator": "Clownfish", "prey": "Zooplankton", "interaction_rate": 0.45}
+  ]
+}
