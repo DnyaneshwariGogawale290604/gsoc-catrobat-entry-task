@@ -53,11 +53,11 @@ def build_context_prompt(
     stressed = snapshot.stressed_species
     declining = snapshot.declining_species
     if stressed:
-        lines.append(f"\n⚠️  STRESSED SPECIES: {', '.join(s.species_name for s in stressed)}")
+        lines.append(f"\n STRESSED SPECIES: {', '.join(s.species_name for s in stressed)}")
     if declining:
-        lines.append(f"📉 DECLINING SPECIES: {', '.join(s.species_name for s in declining)}")
+        lines.append(f" DECLINING SPECIES: {', '.join(s.species_name for s in declining)}")
     if snapshot.is_bleaching_risk:
-        lines.append("🔴 ALERT: Coral bleaching conditions detected (temp > 28°C)")
+        lines.append(" ALERT: Coral bleaching conditions detected (temp > 28°C)")
 
     if snapshot.trophic_relationships:
         lines.append("\nFOOD WEB INTERACTIONS:")
@@ -67,7 +67,7 @@ def build_context_prompt(
     if events and events.events:
         lines.append(f"\nRECENT EVENTS (last {events.time_window_seconds}s):")
         for evt in events.events:
-            icon = {"info": "ℹ️", "warning": "⚠️", "critical": "🔴"}.get(evt.severity, "•")
+            icon = {"info": "[INFO]", "warning": "[WARN]", "critical": "[CRIT]"}.get(evt.severity, "-")
             species_tag = f" [{evt.species}]" if evt.species else ""
             lines.append(f"  {icon}{species_tag} {evt.details}")
 

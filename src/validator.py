@@ -86,17 +86,17 @@ def _validate_spawn(command, snapshot):
             "staghorn coral", "brain coral", "table coral", "fan coral"
         }:
             warnings.append(
-                "⚠️ Warning: Spawning coral during bleaching conditions "
+                "Warning: Spawning coral during bleaching conditions "
                 "may result in immediate health decline."
             )
 
-    msg = f"✅ Valid: Spawn {count} {command.target}"
+    msg = f"Valid: Spawn {count} {command.target}"
     if command.parameters and "location" in command.parameters:
         msg += f" at {command.parameters['location']}"
     if warnings:
         msg += "\n" + "\n".join(warnings)
     if command.validation_notes:
-        msg += f"\n📝 Note: {command.validation_notes}"
+        msg += f"\nNote: {command.validation_notes}"
 
     return True, msg
 
@@ -118,7 +118,7 @@ def _validate_remove(command, snapshot):
                 f"species not present in the current ecosystem."
             )
 
-    return True, f"✅ Valid: Remove {command.target} from ecosystem"
+    return True, f"Valid: Remove {command.target} from ecosystem"
 
 
 def _validate_env_modify(command, snapshot):
@@ -134,7 +134,7 @@ def _validate_env_modify(command, snapshot):
     if "value" not in params:
         return False, "Environment modification requires a 'value' parameter."
 
-    return True, f"✅ Valid: Set {command.target} to {params['value']}"
+    return True, f"Valid: Set {command.target} to {params['value']}"
 
 
 def _fuzzy_match_species(query: str, max_results: int = 3) -> list[str]:

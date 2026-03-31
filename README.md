@@ -1,4 +1,4 @@
-# 🐠 Marine Ecosystem Narration Prototype — GSoC 2026 Entry Task
+# Marine Ecosystem Narration Prototype — GSoC 2026 Entry Task
 
 **Project:** Gemini-Powered Ecosystem Narration and Analysis Interface  
 **Organization:** International Catrobat Association (Catrobat)  
@@ -11,7 +11,7 @@
 
 > *"Using a small sample dataset (CSV/JSON with simple events), write a script that produces a 2–4 sentence summary. Include the prompt you would use (or mock) and a README describing how to run the script."*
 
-This prototype **exceeds the minimum requirements** by implementing three modes (narration, causal analysis, NL spawning), structured output via Pydantic schemas, command validation, and 58 unit tests.
+This prototype implements three modes (narration, causal analysis, NL spawning), structured output via Pydantic schemas, command validation, and 58 unit tests.
 
 ---
 
@@ -63,7 +63,7 @@ python3 -m pytest tests/ -v
 
 ### Narration Mode
 ```
-🎙️ ECOSYSTEM NARRATION
+ECOSYSTEM NARRATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 The coral reef ecosystem is showing signs of thermal stress.
 Water temperature has risen to 29.3°C — above the 28°C 
@@ -73,22 +73,22 @@ clownfish that depend on them for shelter. Meanwhile, moray eels
 are exploiting this vulnerability, with successful predation 
 events recorded as clownfish lose protective shelter.
 
-🔑 Key Insight: Temperature-driven coral stress is cascading 
+Key Insight: Temperature-driven coral stress is cascading 
    through the food web via symbiotic relationship disruption.
-📊 Confidence: 87%
+Confidence: 87%
 ```
 
 ### Causal Analysis Mode
 ```
-🔍 CAUSAL ANALYSIS
+CAUSAL ANALYSIS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Question: "Why are the clownfish declining?"
 
-📌 OBSERVATION: Clownfish population dropped from 23 to 18 (-21.7%)
-🔴 CAUSE: Water temperature increase (27.1°C → 29.3°C)
-⚙️ MECHANISM: Rising temperature → anemone bleaching (health 45%) → 
-   shelter loss → increased predation by moray eels
-🔮 PREDICTION: Without temperature reduction, clownfish population 
+OBSERVATION: Clownfish population dropped from 23 to 18 (-21.7%)
+CAUSE: Water temperature increase (27.1°C -> 29.3°C)
+MECHANISM: Rising temperature -> anemone bleaching (health 45%) -> 
+   shelter loss -> increased predation by moray eels
+PREDICTION: Without temperature reduction, clownfish population 
    may drop below 10 within 2 simulation cycles
 ```
 
@@ -117,11 +117,11 @@ entry_task/
     └── test_validator.py      # 24 tests — command safety validation
 ```
 
-## Prompt Used
+## Prompt Design
 
-The prompt follows a **3-tier architecture**:
+The prompt follows a 3-tier architecture:
 
-1. **System Prompt** (persistent persona): Defines "MarineNarrator" — an expert marine biologist narrating for students aged 12-18. Includes strict grounding rules preventing hallucination.
+1. **System Prompt** (persistent persona): Defines "MarineNarrator" — an expert marine biologist narrating for students aged 12-18. Includes strict grounding rules to prevent hallucination.
 
 2. **Context Prompt** (per-request state): Dynamically built from ecosystem JSON — species population table, environmental conditions, food web relationships, recent events, and alerts.
 
@@ -129,7 +129,7 @@ The prompt follows a **3-tier architecture**:
 
 See `src/prompt_builder.py` for the complete prompt implementation.
 
-## Key Design Decisions
+## Design Decisions
 
 1. **Structured Output (Pydantic):** All Gemini responses are constrained to schemas — no raw text parsing.
 2. **Anti-Hallucination:** Low temperature (0.2-0.3), explicit grounding rules, confidence scores.
@@ -139,7 +139,7 @@ See `src/prompt_builder.py` for the complete prompt implementation.
 ## Tests
 
 ```
-58 passed in 0.17s ✅
+58 passed in 0.17s
 ```
 
 All tests run without an API key — they validate schemas, prompts, and validation logic.
