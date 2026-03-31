@@ -1,18 +1,12 @@
-"""Tests for the 3-tier prompt assembly pipeline."""
-
 import json
 import pytest
 from pathlib import Path
 
 from src.schemas import EcosystemSnapshot, EcosystemEvents
 from src.prompt_builder import (
-    SYSTEM_PROMPT,
-    build_context_prompt,
-    assemble_narration_prompt,
-    assemble_analysis_prompt,
-    assemble_command_prompt,
+    SYSTEM_PROMPT, build_context_prompt,
+    assemble_narration_prompt, assemble_analysis_prompt, assemble_command_prompt,
 )
-
 
 DATA_DIR = Path(__file__).parent.parent / "data"
 
@@ -29,9 +23,6 @@ def events():
         return EcosystemEvents(**json.load(f))
 
 
-# ─── System Prompt Tests ───────────────────────────────────────────
-
-
 class TestSystemPrompt:
     def test_system_prompt_contains_persona(self):
         assert "MarineNarrator" in SYSTEM_PROMPT
@@ -45,9 +36,6 @@ class TestSystemPrompt:
 
     def test_system_prompt_contains_anti_hallucination(self):
         assert "rather than speculating" in SYSTEM_PROMPT
-
-
-# ─── Context Prompt Tests ──────────────────────────────────────────
 
 
 class TestContextPrompt:
@@ -82,18 +70,13 @@ class TestContextPrompt:
         assert "RECENT EVENTS" not in prompt
 
     def test_includes_previous_narration(self, snapshot):
-        prompt = build_context_prompt(
-            snapshot, previous_narration="Previous test narration"
-        )
+        prompt = build_context_prompt(snapshot, previous_narration="Previous test narration")
         assert "Previous test narration" in prompt
 
     def test_includes_food_web(self, snapshot):
         prompt = build_context_prompt(snapshot)
         assert "FOOD WEB" in prompt
         assert "Moray Eel" in prompt
-
-
-# ─── Full Prompt Assembly Tests ────────────────────────────────────
 
 
 class TestNarrationPrompt:
@@ -109,9 +92,7 @@ class TestNarrationPrompt:
 
 class TestAnalysisPrompt:
     def test_includes_question(self, snapshot):
-        prompt = assemble_analysis_prompt(
-            snapshot, "Why are the clownfish declining?"
-        )
+        prompt = assemble_analysis_prompt(snapshot, "Why are the clownfish declining?")
         assert "Why are the clownfish declining?" in prompt
 
     def test_includes_structured_instructions(self, snapshot):
@@ -124,9 +105,7 @@ class TestAnalysisPrompt:
 
 class TestCommandPrompt:
     def test_includes_command(self, snapshot):
-        prompt = assemble_command_prompt(
-            snapshot, "Spawn 5 dolphins near the reef"
-        )
+        prompt = assemble_command_prompt(snapshot, "Spawn 5 dolphins near the reef")
         assert "Spawn 5 dolphins near the reef" in prompt
 
     def test_includes_clarify_option(self, snapshot):

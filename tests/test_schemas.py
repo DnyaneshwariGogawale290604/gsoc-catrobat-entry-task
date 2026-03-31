@@ -1,42 +1,25 @@
-"""Tests for Pydantic schema validation."""
-
 import json
 import pytest
 from pathlib import Path
 
 from src.schemas import (
-    EnvironmentState,
-    SpeciesState,
-    TrophicRelationship,
-    EcosystemEvent,
-    EcosystemSnapshot,
-    EcosystemEvents,
-    NarrationResponse,
-    CausalAnalysis,
-    SpawnCommand,
+    EnvironmentState, SpeciesState, EcosystemSnapshot,
+    EcosystemEvents, NarrationResponse, SpawnCommand,
 )
 
-
 DATA_DIR = Path(__file__).parent.parent / "data"
-
-
-# ─── Environment State Tests ───────────────────────────────────────
 
 
 class TestEnvironmentState:
     def test_valid_environment(self):
         env = EnvironmentState(
-            water_temperature_celsius=27.5,
-            ph_level=8.1,
-            pollution_index=0.2,
-            biodiversity_index=3.5,
-            current_biome="coral_reef",
+            water_temperature_celsius=27.5, ph_level=8.1,
+            pollution_index=0.2, biodiversity_index=3.5, current_biome="coral_reef",
         )
         assert env.water_temperature_celsius == 27.5
         assert env.current_biome == "coral_reef"
 
     def test_ph_boundaries(self):
-        # Valid boundaries
         EnvironmentState(
             water_temperature_celsius=25, ph_level=0,
             pollution_index=0, biodiversity_index=1, current_biome="test",
@@ -61,19 +44,12 @@ class TestEnvironmentState:
             )
 
 
-# ─── Species State Tests ───────────────────────────────────────────
-
-
 class TestSpeciesState:
     def test_valid_species(self):
         sp = SpeciesState(
-            species_name="Clownfish",
-            population_count=18,
-            previous_population=23,
-            average_health=0.62,
-            trophic_level=2,
-            dominant_behavior="fleeing",
-            energy_balance=-0.12,
+            species_name="Clownfish", population_count=18,
+            previous_population=23, average_health=0.62,
+            trophic_level=2, dominant_behavior="fleeing", energy_balance=-0.12,
         )
         assert sp.species_name == "Clownfish"
         assert sp.population_count == 18
@@ -84,9 +60,8 @@ class TestSpeciesState:
             average_health=0.5, trophic_level=1, dominant_behavior="idle",
             energy_balance=0,
         )
-        change = sp.population_change_pct
-        assert change is not None
-        assert abs(change - (-21.74)) < 0.1
+        assert sp.population_change_pct is not None
+        assert abs(sp.population_change_pct - (-21.74)) < 0.1
 
     def test_is_declining(self):
         declining = SpeciesState(
@@ -135,12 +110,8 @@ class TestSpeciesState:
             )
 
 
-# ─── Ecosystem Snapshot Tests ──────────────────────────────────────
-
-
 class TestEcosystemSnapshot:
     def test_load_sample_data(self):
-        """Test that sample data file loads and validates correctly."""
         with open(DATA_DIR / "ecosystem_state.json") as f:
             data = json.load(f)
         snapshot = EcosystemSnapshot(**data)
@@ -169,20 +140,16 @@ class TestEcosystemSnapshot:
         assert snapshot_safe.is_bleaching_risk is False
 
     def test_stressed_species_detection(self):
-        """Test that stressed species are correctly identified."""
         with open(DATA_DIR / "ecosystem_state.json") as f:
             data = json.load(f)
         snapshot = EcosystemSnapshot(**data)
-        stressed = snapshot.stressed_species
-        stressed_names = [s.species_name for s in stressed]
-        # Sea Anemone (health 0.45) and Staghorn Coral (health 0.38) should be stressed
+        stressed_names = [s.species_name for s in snapshot.stressed_species]
         assert "Sea Anemone" in stressed_names
         assert "Staghorn Coral" in stressed_names
 
 
 class TestEcosystemEvents:
     def test_load_sample_events(self):
-        """Test that sample events file loads correctly."""
         with open(DATA_DIR / "ecosystem_events.json") as f:
             data = json.load(f)
         events = EcosystemEvents(**data)
@@ -195,9 +162,6 @@ class TestEcosystemEvents:
         critical = events.critical_events
         assert len(critical) >= 1
         assert all(e.severity == "critical" for e in critical)
-
-
-# ─── Response Schema Tests ──────────────────────────────────────────
 
 
 class TestNarrationResponse:
@@ -213,17 +177,14 @@ class TestNarrationResponse:
     def test_confidence_bounds(self):
         with pytest.raises(Exception):
             NarrationResponse(
-                narration="Test",
-                key_observation="Test",
-                confidence=1.5,
+                narration="Test", key_observation="Test", confidence=1.5,
             )
 
 
 class TestSpawnCommand:
     def test_valid_spawn(self):
         cmd = SpawnCommand(
-            action="spawn",
-            target="Dolphin",
+            action="spawn", target="Dolphin",
             parameters={"count": 5, "location": "reef_zone"},
         )
         assert cmd.action == "spawn"

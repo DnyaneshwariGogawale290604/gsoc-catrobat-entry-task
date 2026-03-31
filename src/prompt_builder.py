@@ -1,17 +1,7 @@
-"""
-3-Tier Prompt Assembly Pipeline for Marine Ecosystem Narration.
-
-Tier 1: System Prompt — Persistent persona and rules
-Tier 2: Context Prompt — Per-request ecosystem state 
-Tier 3: Task Prompt  — Mode-specific instructions (narrate/analyze/command)
-"""
-
 import json
 from typing import Optional
 from .schemas import EcosystemSnapshot, EcosystemEvents
 
-
-# ─── Tier 1: System Prompt ──────────────────────────────────────────
 
 SYSTEM_PROMPT = """You are MarineNarrator, an expert marine biologist narrator for a live 
 marine ecosystem simulation. Your audience is students aged 12-18.
@@ -35,16 +25,11 @@ ECOLOGICAL KNOWLEDGE YOU MAY APPLY:
 - Only apply these when they are supported by the actual data provided."""
 
 
-# ─── Tier 2: Context Prompt Builder ────────────────────────────────
-
 def build_context_prompt(
     snapshot: EcosystemSnapshot,
     events: Optional[EcosystemEvents] = None,
     previous_narration: Optional[str] = None,
 ) -> str:
-    """Build the context portion of the prompt from ecosystem data."""
-
-    # Core state summary
     lines = ["CURRENT ECOSYSTEM STATE:"]
     lines.append(f"  Biome: {snapshot.environment.current_biome}")
     lines.append(f"  Water Temperature: {snapshot.environment.water_temperature_celsius}°C")
@@ -54,7 +39,6 @@ def build_context_prompt(
     if snapshot.environment.dissolved_oxygen_ppm is not None:
         lines.append(f"  Dissolved Oxygen: {snapshot.environment.dissolved_oxygen_ppm} ppm")
 
-    # Species table
     lines.append("\nSPECIES STATUS:")
     lines.append(f"  {'Species':<20} {'Pop':>5} {'Prev':>5} {'Health':>7} {'Trophic':>8} {'Behavior':<12} {'Energy':>7}")
     lines.append(f"  {'─'*20} {'─'*5} {'─'*5} {'─'*7} {'─'*8} {'─'*12} {'─'*7}")
@@ -66,7 +50,6 @@ def build_context_prompt(
             f"{sp.dominant_behavior:<12} {sp.energy_balance:>+.2f}"
         )
 
-    # Highlight stressed/declining species
     stressed = snapshot.stressed_species
     declining = snapshot.declining_species
     if stressed:
@@ -76,13 +59,11 @@ def build_context_prompt(
     if snapshot.is_bleaching_risk:
         lines.append("🔴 ALERT: Coral bleaching conditions detected (temp > 28°C)")
 
-    # Trophic relationships
     if snapshot.trophic_relationships:
         lines.append("\nFOOD WEB INTERACTIONS:")
         for rel in snapshot.trophic_relationships:
             lines.append(f"  {rel.predator} → {rel.prey} (rate: {rel.interaction_rate:.2f})")
 
-    # Recent events
     if events and events.events:
         lines.append(f"\nRECENT EVENTS (last {events.time_window_seconds}s):")
         for evt in events.events:
@@ -90,14 +71,11 @@ def build_context_prompt(
             species_tag = f" [{evt.species}]" if evt.species else ""
             lines.append(f"  {icon}{species_tag} {evt.details}")
 
-    # Previous narration for continuity
     if previous_narration:
         lines.append(f"\nPREVIOUS NARRATION (for continuity):\n  \"{previous_narration}\"")
 
     return "\n".join(lines)
 
-
-# ─── Tier 3: Task-Specific Prompts ─────────────────────────────────
 
 NARRATION_TASK = """Based on the ecosystem data above, provide a narration of the current 
 state of the ecosystem. Focus on the most significant change or concern. 
@@ -125,35 +103,18 @@ Parse this natural-language command into a structured action. Consider:
 If ambiguous, set action to "clarify" and provide a question."""
 
 
-# ─── Full Prompt Assembly ───────────────────────────────────────────
-
-def assemble_narration_prompt(
-    snapshot: EcosystemSnapshot,
-    events: Optional[EcosystemEvents] = None,
-    previous_narration: Optional[str] = None,
-) -> str:
-    """Assemble a complete narration prompt."""
+def assemble_narration_prompt(snapshot, events=None, previous_narration=None):
     context = build_context_prompt(snapshot, events, previous_narration)
     return f"{context}\n\n{NARRATION_TASK}"
 
 
-def assemble_analysis_prompt(
-    snapshot: EcosystemSnapshot,
-    question: str,
-    events: Optional[EcosystemEvents] = None,
-) -> str:
-    """Assemble a complete causal analysis prompt."""
+def assemble_analysis_prompt(snapshot, question, events=None):
     context = build_context_prompt(snapshot, events)
     task = ANALYSIS_TASK_TEMPLATE.format(question=question)
     return f"{context}\n\n{task}"
 
 
-def assemble_command_prompt(
-    snapshot: EcosystemSnapshot,
-    command: str,
-    events: Optional[EcosystemEvents] = None,
-) -> str:
-    """Assemble a complete command parsing prompt."""
+def assemble_command_prompt(snapshot, command, events=None):
     context = build_context_prompt(snapshot, events)
     task = COMMAND_TASK_TEMPLATE.format(command=command)
     return f"{context}\n\n{task}"

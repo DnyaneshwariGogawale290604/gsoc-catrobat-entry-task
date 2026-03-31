@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
 """
-Marine Ecosystem Narration Prototype — GSoC 2026 Entry Task
-
-CLI entry point demonstrating Gemini-powered ecosystem narration,
-causal analysis, and natural-language command parsing.
-
 Usage:
     python main.py                                    # Interactive mode
     python main.py --mode narrate                     # Generate narration
@@ -21,39 +16,28 @@ from src.schemas import EcosystemSnapshot, EcosystemEvents
 from src.gemini_client import GeminiNarratorClient
 from src.validator import validate_command
 
-
-# ─── Data Loading ───────────────────────────────────────────────────
-
 DATA_DIR = Path(__file__).parent / "data"
 
 
-def load_ecosystem_state(path: str = None) -> EcosystemSnapshot:
-    """Load ecosystem state from JSON file."""
+def load_ecosystem_state(path=None):
     file_path = Path(path) if path else DATA_DIR / "ecosystem_state.json"
     with open(file_path) as f:
-        data = json.load(f)
-    return EcosystemSnapshot(**data)
+        return EcosystemSnapshot(**json.load(f))
 
 
-def load_ecosystem_events(path: str = None) -> EcosystemEvents:
-    """Load recent ecosystem events from JSON file."""
+def load_ecosystem_events(path=None):
     file_path = Path(path) if path else DATA_DIR / "ecosystem_events.json"
     with open(file_path) as f:
-        data = json.load(f)
-    return EcosystemEvents(**data)
+        return EcosystemEvents(**json.load(f))
 
 
-# ─── Display Helpers ────────────────────────────────────────────────
-
-def print_header(title: str):
-    """Print a formatted section header."""
+def print_header(title):
     print(f"\n{'━' * 60}")
     print(f"  {title}")
     print(f"{'━' * 60}")
 
 
 def print_narration(result):
-    """Display narration results."""
     print_header("🎙️  ECOSYSTEM NARRATION")
     print(f"\n{result.narration}\n")
     print(f"  🔑 Key Insight: {result.key_observation}")
@@ -65,7 +49,6 @@ def print_narration(result):
 
 
 def print_analysis(result):
-    """Display causal analysis results."""
     print_header("🔍 CAUSAL ANALYSIS")
     print(f"\n  📌 OBSERVATION: {result.observation}")
     print(f"  🔴 CAUSE: {result.cause}")
@@ -79,7 +62,6 @@ def print_analysis(result):
 
 
 def print_command(result, is_valid, validation_msg):
-    """Display parsed command results."""
     print_header("🐟 COMMAND PARSING RESULT")
     print(f"\n  Action: {result.action}")
     if result.target:
@@ -93,8 +75,7 @@ def print_command(result, is_valid, validation_msg):
     print(f"\n  {'✅' if is_valid else '❌'} Validation: {validation_msg}")
 
 
-def print_ecosystem_summary(snapshot: EcosystemSnapshot):
-    """Print a quick summary of the ecosystem state."""
+def print_ecosystem_summary(snapshot):
     print_header("🌊 ECOSYSTEM STATE SUMMARY")
     env = snapshot.environment
     print(f"\n  Biome: {env.current_biome}")
@@ -121,11 +102,7 @@ def print_ecosystem_summary(snapshot: EcosystemSnapshot):
         print(f"  📉 Declining: {', '.join(s.species_name for s in snapshot.declining_species)}")
 
 
-# ─── Interactive Mode ───────────────────────────────────────────────
-
-def interactive_mode(client: GeminiNarratorClient, snapshot: EcosystemSnapshot,
-                     events: EcosystemEvents):
-    """Run interactive mode with menu."""
+def interactive_mode(client, snapshot, events):
     print_ecosystem_summary(snapshot)
 
     while True:
@@ -180,53 +157,24 @@ def interactive_mode(client: GeminiNarratorClient, snapshot: EcosystemSnapshot,
             print("  Please choose 1-4 or q to quit.")
 
 
-# ─── CLI Entry Point ───────────────────────────────────────────────
-
 def main():
     parser = argparse.ArgumentParser(
-        description="Marine Ecosystem Narration Prototype — GSoC 2026 Entry Task",
+        description="Marine Ecosystem Narration Prototype",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="""
-Examples:
-  python main.py                                              # Interactive
-  python main.py --mode narrate                               # Narration
-  python main.py --mode analyze -q "Why is coral bleaching?"  # Analysis
-  python main.py --mode command -c "Add 5 dolphins"           # Command
-        """,
     )
-    parser.add_argument(
-        "--mode", choices=["narrate", "analyze", "command", "interactive"],
-        default="interactive",
-        help="Operation mode (default: interactive)",
-    )
-    parser.add_argument(
-        "--question", "-q", type=str,
-        help="Question for causal analysis mode",
-    )
-    parser.add_argument(
-        "--command", "-c", type=str,
-        help="Natural-language command for command mode",
-    )
-    parser.add_argument(
-        "--data", type=str,
-        help="Path to custom ecosystem state JSON file",
-    )
-    parser.add_argument(
-        "--events", type=str,
-        help="Path to custom events JSON file",
-    )
-    parser.add_argument(
-        "--api-key", type=str,
-        help="Gemini API key (or set GEMINI_API_KEY env variable)",
-    )
+    parser.add_argument("--mode", choices=["narrate", "analyze", "command", "interactive"],
+                        default="interactive")
+    parser.add_argument("--question", "-q", type=str)
+    parser.add_argument("--command", "-c", type=str)
+    parser.add_argument("--data", type=str)
+    parser.add_argument("--events", type=str)
+    parser.add_argument("--api-key", type=str)
 
     args = parser.parse_args()
 
-    # Load data
     snapshot = load_ecosystem_state(args.data)
     events = load_ecosystem_events(args.events)
 
-    # Initialize client
     try:
         client = GeminiNarratorClient(api_key=args.api_key)
     except ValueError as e:
